@@ -3,7 +3,7 @@ import { createPusharyServer, isApproved, type CreateDecision } from '@pushary/s
 import { decisionFingerprint } from '@pushary/server/adapters'
 import { COMMAND, FILES, QUESTIONS, certifiedThread, isCertifiedCodexVersion, fileChangesOf, identityOf, isId, isRecord, isText, subjectOf } from './protocol'
 import { presentSubject, type PhoneQuestion } from './presentation'
-import { decisionFailureReason, decisionSnapshot, delay, isRetryable, withRetry, type DecisionSnapshot } from './partner-decisions'
+import { AGENT_STOPPED, STOPPED_STATUS, decisionFailureReason, decisionSnapshot, delay, isRetryable, withRetry, type DecisionSnapshot } from './partner-decisions'
 import { transitionRequest, type RequestCompletion, type RequestState } from './request-lifecycle'
 import type { CodexDispatchResult, CodexReviewSubject, FileChange, PusharyCodexConfig, PusharyCodexEvent, PusharyCodexHandler, RequestIdentity } from './types'
 
@@ -183,12 +183,16 @@ export const createPusharyCodexHandler = (configuration: PusharyCodexConfig): Pu
       if (request.controller.signal.aborted || isRetryable(error)) eventFor(request, 'create_outcome_unknown', 'Create may have reached server; TTL bounds residual prompt')
       throw error
     }
-    if (isRecord(raw) && isText(raw.decisionId)) {
+    if (isRecord(raw) && isText(raw.decisionId) && raw.status !== STOPPED_STATUS) {
       request.decisionIds.add(raw.decisionId)
       if (!live(request)) { track(cleanup(request, raw.decisionId)); throw new Error('Request no longer live') }
     }
     if (!isRecord(raw) || !isText(raw.decisionId)) eventFor(request, 'create_outcome_unknown', 'Create returned no usable decision ID')
     let snapshot = decisionSnapshot(raw, phone.type)
+    if (snapshot.status === STOPPED_STATUS) {
+      request.decisionIds.delete(snapshot.decisionId)
+      return snapshot
+    }
     eventFor(request, 'decision_created', undefined, snapshot.decisionId)
     while (snapshot.status === 'pending') {
       if (!live(request)) throw new Error('Request no longer live')
@@ -208,6 +212,7 @@ export const createPusharyCodexHandler = (configuration: PusharyCodexConfig): Pu
         if (ordinal > 0 && request.deadline - performance.now() < MIN_QUESTION_BUDGET_MS) { completeRequest(request, { kind: 'refuse', reason: 'Insufficient time for another question' }); return }
         const result = await createAndWait(request, phone, ordinal)
         if (!live(request)) return
+        if (result.status === STOPPED_STATUS) { completeRequest(request, { kind: 'refuse', reason: AGENT_STOPPED }); return }
         if (request.subject.kind !== 'questions') {
           const approved = result.type === 'confirm' && result.status === 'answered' && isApproved({ status: result.status, type: result.type, value: result.value })
           completeRequest(request, { kind: 'reply', reply: { id: request.identity.id, result: { decision: approved ? 'accept' : request.declineDecision } } })

@@ -1,6 +1,6 @@
 {
   "name": "@pushary/codex-app-server",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Partner approvals for live Codex app-server sessions",
   "author": "Pushary <business@pushary.com>",
   "homepage": "https://pushary.com/docs/agents/build/quickstart",

@@ -1,6 +1,9 @@
 import { PusharyApiError, type DecisionType } from '@pushary/server'
 import { isRecord, isText } from './protocol'
 
+export const STOPPED_STATUS = 'stopped'
+export const AGENT_STOPPED = 'This agent was stopped in Pushary, so nothing is approved. Stop what you are doing and end your turn.'
+
 export interface DecisionSnapshot {
   readonly decisionId: string
   readonly status: 'pending' | 'answered' | 'expired' | 'cancelled' | 'stopped'
@@ -10,7 +13,7 @@ export interface DecisionSnapshot {
 }
 export const decisionSnapshot = (value: unknown, type: DecisionType, expectedId?: string): DecisionSnapshot => {
   if (!isRecord(value) || !isText(value.decisionId) || (expectedId !== undefined && value.decisionId !== expectedId) || value.type !== type || typeof value.answered !== 'boolean') throw new Error('Invalid decision response')
-  const status = value.status
+  const status = value.status === 'cancelled' && value.handoffAction === 'stop' ? STOPPED_STATUS : value.status
   if (status !== 'pending' && status !== 'answered' && status !== 'expired' && status !== 'cancelled' && status !== 'stopped') throw new Error('Unknown decision status')
   if ((status === 'answered') !== value.answered || (status === 'answered' && typeof value.value !== 'string') || (status !== 'answered' && value.value != null)) throw new Error('Inconsistent decision response')
   return { decisionId: value.decisionId, status, answered: value.answered, value: typeof value.value === 'string' ? value.value : null, type }

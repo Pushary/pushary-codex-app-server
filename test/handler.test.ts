@@ -59,6 +59,45 @@ describe('certified Codex versions', () => {
   })
 })
 
+describe('a stopped agent', () => {
+  const stopped = (type = 'confirm') => Response.json({ decisionId: 'never-stored', status: 'stopped', answered: false, type, handoffAction: 'stop' })
+
+  it('cancels the approval, says why, and never polls or cancels the decision that was not opened', async () => {
+    const fetch = vi.fn(async () => stopped()); vi.stubGlobal('fetch', fetch)
+    const { handler, replies, events } = setup(); handler.handle(command()); await flush()
+    expect(replies).toEqual([{ id: 1, result: { decision: 'cancel' } }])
+    expect(events.some(event => event.type === 'request_abandoned' && event.reason?.includes('stopped in Pushary'))).toBe(true)
+    expect(events.some(event => event.type === 'decision_created' || event.type === 'decision_settled' || event.decisionId === 'never-stored')).toBe(false)
+    expect(fetch).toHaveBeenCalledOnce()
+  })
+
+  it('cancels nothing when the stop arrives after the turn ended', async () => {
+    let complete: (response: Response) => void = () => undefined
+    const fetch = vi.fn((_url: unknown, options?: RequestInit) => options?.method === 'DELETE' ? Promise.resolve(Response.json({ error: 'missing' }, { status: 404 })) : new Promise<Response>(resolve => { complete = resolve }))
+    vi.stubGlobal('fetch', fetch)
+    const { handler, events } = setup(); handler.handle(command()); await flush()
+    handler.invalidateTurn('thread', 'turn', 'Host ended the turn')
+    complete(stopped()); await flush()
+    expect(fetch.mock.calls.map(([, options]) => options?.method)).toEqual(['POST'])
+    expect(events.some(event => event.type === 'cleanup_failed')).toBe(false)
+  })
+
+  it('cancels the approval when the stop lands while the question is open', async () => {
+    const pending = { decisionId: 'decision-open', status: 'pending', answered: false, type: 'confirm', value: null }
+    vi.stubGlobal('fetch', vi.fn(async (_url: unknown, options?: RequestInit) => Response.json(options?.method === 'POST' ? pending : { ...pending, status: 'cancelled', handoffAction: 'stop' })))
+    const { handler, replies, events } = setup(); handler.handle(command()); await flush()
+    expect(replies).toEqual([{ id: 1, result: { decision: 'cancel' } }])
+    expect(events.some(event => event.type === 'request_abandoned' && event.reason?.includes('stopped in Pushary'))).toBe(true)
+  })
+
+  it('refuses a question with the stop and interrupts the turn', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => stopped('select')))
+    const { handler, replies, interrupts } = setup({ experimentalQuestions: true }); handler.handle(question()); await flush()
+    expect(replies).toEqual([{ id: 1, error: { code: -32000, message: expect.stringContaining('stopped in Pushary') } }])
+    expect(interrupts).toHaveBeenCalledOnce()
+  })
+})
+
 describe('live request ownership', () => {
   it.each(['privacy', 'unsupported', 'oversized', 'method', 'unregistered'])('keeps one native owner during %s fallback callbacks and later redelivery', async scenario => {
     const fetch = vi.fn(async () => answered()); vi.stubGlobal('fetch', fetch)

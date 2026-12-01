@@ -70,6 +70,7 @@ Register the effective **result**, not the parameters you requested. Only `on-re
 
 ## Supported subjects
 
+- If the agent is stopped in Pushary, before or while the question is open, an approval gets `cancel` and a question gets an error that says so.
 - Full command, working directory and reason. Only one-request `accept`, `decline` or `cancel` is emitted. Known optional exec-policy suggestions do not grant a standing rule. Network, remote environments, stdin, additional permissions and unknown decision options require native handling.
 - Complete file patches cached from `item/started` and `item/fileChange/patchUpdated`. A changed patch invalidates an outstanding approval. Missing or ambiguous patches and `grantRoot` are refused. Every path, operation, rename and diff is presented; nothing is truncated.
 - Optional `experimentalQuestions: true` accepts a bounded protocol subset: 1 to 3 blocking, nonsecret questions with `isOther:false`. **The built-in question tool in Codex 0.160.1, 0.167.0 and 0.171.0 always sets `isOther:true`, so its questions need native UI.** The included headless host interrupts them. Synthetic protocol tests cover the smaller subset; they are not evidence of native phone-question support.

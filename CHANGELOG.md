@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+An agent stopped in Pushary is told it was stopped. Nothing is approved. `stopped` is a new status: an exhaustive switch on it needs one more case.
+
 ## 0.3.0
 
 Certified for Codex 0.171.0 as well as 0.160.1 and 0.167.0; `codexVersion` accepts any
