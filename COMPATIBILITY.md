@@ -1,10 +1,10 @@
 # Compatibility evidence
 
-Status: experimental 0.3 release; certified for Codex 0.160.1, 0.167.0 and 0.171.0.
+Status: experimental 0.5 release; certified for Codex 0.160.1, 0.167.0, 0.171.0 and 0.174.0.
 
 | Boundary | Evidence |
 | --- | --- |
-| Codex | npm `@openai/codex@0.160.1`, `@openai/codex@0.167.0` and `@openai/codex@0.171.0`; generated schemas and SHA-256 provenance under `test/fixtures/<version>` |
+| Codex | npm `@openai/codex@0.160.1`, `@openai/codex@0.167.0`, `@openai/codex@0.171.0` and `@openai/codex@0.174.0`; generated schemas and SHA-256 provenance under `test/fixtures/<version>` |
 | Transport | newline JSON over stdio; 1 MiB frame cap, bounded FIFO, separate host RPC IDs |
 | Thread policy | real initialize/start response; user reviewer and read-only sandbox |
 | Command | real `exec_command` request, accept/deny, absent side effect before approval, file written only after accept |
@@ -142,6 +142,39 @@ On Node 24.3.0/macOS, with `@openai/codex@0.171.0` installed and verified throug
 - 117 unit and race tests passed;
 - the 8 real-binary scenarios passed, with requests validated against the 0.171.0 schemas: command approve, deny, privacy refusal and disconnect; file approve, deny and disconnect; and the native question fallback;
 - the 7 host lifecycle checks passed.
+
+The physical-phone certification above was not repeated, for the reason given for
+0.167.0.
+
+## Codex 0.174.0 certification, 2026-12-07
+
+The daily protocol check found Codex 0.174.0 differs from 0.171.0 in two of the
+eleven certified schemas.
+
+`ThreadStartResponse`:
+- `Thread` gains an optional, nullable `daybreakProgramPropagationEnrolled`, an
+  experiment flag. `certifiedThread` reads only the thread ID, status, approval policy,
+  reviewer and sandbox, so a thread carrying it registers as before. A unit test
+  registers a 0.174.0 thread start response carrying the field and claims its request.
+- `AgentMessageModeration` gains an optional `promptWellbeingResults` (`PromptWellbeingResult`),
+  on the completed answer item, not on approvals.
+- One `ThreadItem` variant gains an optional `imageMetadata`, and `CodexErrorInfo` adds
+  `apiKeySpendLimitExceeded`, `projectSpendLimitExceeded` and
+  `organizationSpendLimitExceeded`. The adapter reads none of them.
+
+`DynamicToolCallResponse` becomes `DynamicToolCallResult`: the 0.171.0 shape
+(`contentItems` and `success`) is still accepted, and a reply may now carry
+`structuredContent` or, with `success: false`, an `errorMessage`. This is a reply the
+host sends to Codex; the adapter never sends one.
+
+The other nine schemas are byte-identical.
+
+On Node 24/macOS, with `@openai/codex@0.174.0` installed and verified through
+`codex --version`:
+- 125 unit and race tests passed;
+- the 8 real-binary scenarios passed, with requests validated against the 0.174.0 schemas;
+- the 7 host lifecycle checks passed;
+- the CLI's setup test against the real Codex binary passed.
 
 The physical-phone certification above was not repeated, for the reason given for
 0.167.0.

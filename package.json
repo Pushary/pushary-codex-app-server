@@ -1,6 +1,6 @@
 {
   "name": "@pushary/codex-app-server",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Partner approvals for live Codex app-server sessions",
   "author": "Pushary <business@pushary.com>",
   "homepage": "https://pushary.com/docs/agents/build/quickstart",
@@ -47,12 +47,12 @@
     "@pushary/server": "^2.3.0"
   },
   "devDependencies": {
+    "@openai/codex": "0.174.0",
     "@types/node": "^22.0.0",
+    "ajv": "^8.17.1",
     "tsup": "^8.0.0",
     "typescript": "^5.0.0",
-    "vitest": "^2.1.0",
-    "@openai/codex": "0.171.0",
-    "ajv": "^8.17.1"
+    "vitest": "^2.1.0"
   },
   "publishConfig": {
     "access": "public"

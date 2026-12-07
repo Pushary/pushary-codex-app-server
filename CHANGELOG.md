@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0
+
+Certified for Codex 0.174.0 as well as 0.160.1, 0.167.0 and 0.171.0; `codexVersion`
+accepts any of the four. Codex 0.174.0 changes two of the eleven certified schemas,
+and neither change reaches what the adapter reads or sends. Threads gain an optional
+`daybreakProgramPropagationEnrolled`, moderated answers gain optional
+`promptWellbeingResults`, image items gain optional `imageMetadata`, error info gains
+three spend limit values, and a dynamic tool reply may now also carry structured
+content or an error message. The adapter never sends a dynamic tool reply. The 8
+real-binary scenarios and 7 host lifecycle checks pass against the 0.174.0 binary.
+
 ## 0.4.0
 
 An agent stopped in Pushary is told it was stopped. Nothing is approved. `stopped` is a new status: an exhaustive switch on it needs one more case.

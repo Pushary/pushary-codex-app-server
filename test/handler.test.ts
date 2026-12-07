@@ -22,11 +22,11 @@ const setup = (overrides: Partial<PusharyCodexConfig> = {}) => {
 afterEach(async () => { await Promise.all(instances.splice(0).map(handler => handler.dispose())); vi.unstubAllGlobals(); vi.useRealTimers() })
 
 describe('certified Codex versions', () => {
-  it.each(['0.160.1', '0.167.0', '0.171.0'] as const)('accepts Codex %s', version => {
+  it.each(['0.160.1', '0.167.0', '0.171.0', '0.174.0'] as const)('accepts Codex %s', version => {
     expect(() => setup({ codexVersion: version })).not.toThrow()
   })
 
-  it.each(['0.166.0', '0.168.0', '0.170.0', '0.172.0', ''])('refuses uncertified Codex %j', version => {
+  it.each(['0.166.0', '0.168.0', '0.170.0', '0.172.0', '0.173.0', '0.175.0', ''])('refuses uncertified Codex %j', version => {
     expect(() => setup({ codexVersion: version as PusharyCodexConfig['codexVersion'] })).toThrow('Invalid Codex adapter configuration')
   })
 
@@ -43,6 +43,13 @@ describe('certified Codex versions', () => {
     expect(handler.handle(command(1, { threadId: 'parent' })).kind).toBe('claimed')
     expect(handler.handle(command(2, { threadId: 'child' })).kind).toBe('unhandled')
     expect(events.at(-1)).toMatchObject({ type: 'native_review_required', requestId: 2, reason: 'Unregistered request context' })
+  })
+
+  it('registers a Codex 0.174.0 thread start response carrying daybreakProgramPropagationEnrolled and claims its requests', () => {
+    vi.stubGlobal('fetch', vi.fn(async () => pending()))
+    const { handler } = setup({ codexVersion: '0.174.0' })
+    handler.registerThread({ thread: { id: 'enrolled', status: { type: 'idle' }, attachedToThreadId: null, daybreakProgramPropagationEnrolled: true }, approvalPolicy: 'on-request', approvalsReviewer: 'user', sandbox: { type: 'readOnly' } })
+    expect(handler.handle(command(1, { threadId: 'enrolled' })).kind).toBe('claimed')
   })
 
   it('does not settle an approval on a moderated answer item and abandons it when the turn ends', async () => {
