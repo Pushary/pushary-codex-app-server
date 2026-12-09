@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+
+`fallback` option: also ask a backup person (one end user or a team role or member) if the end user has not answered after `afterSeconds`. Whoever answers first decides. Off unless set; a rule's fallback still applies without it. Requires @pushary/server 2.19.0.
+
 ## 0.5.0
 
 Certified for Codex 0.174.0 as well as 0.160.1, 0.167.0 and 0.171.0; `codexVersion`

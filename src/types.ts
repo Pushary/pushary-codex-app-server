@@ -1,4 +1,5 @@
 import type { CertifiedCodexVersion } from './protocol'
+import type { DecisionFallback } from '@pushary/server'
 
 export type CodexRequestId = string | number
 export type CodexReply =
@@ -38,6 +39,7 @@ export interface PusharyCodexConfig {
   readonly externalId: string
   readonly tenantId: string
   readonly agentName?: string
+  readonly fallback?: DecisionFallback
   readonly baseUrl?: string
   readonly codexVersion: CertifiedCodexVersion
   readonly experimentalQuestions?: boolean

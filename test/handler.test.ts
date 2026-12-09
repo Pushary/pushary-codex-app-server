@@ -193,6 +193,12 @@ describe('live request ownership', () => {
     expect(replies).toEqual([{ id: 1, result: { decision: 'cancel' } }])
     expect(fetch.mock.calls.some(call => call[1]?.method === 'DELETE')).toBe(true)
   })
+  it('sends the configured backup person on the decision', async () => {
+    const fallback = { externalId: 'manager_1', afterSeconds: 600 }
+    const fetch = vi.fn(async () => answered()); vi.stubGlobal('fetch', fetch)
+    const { handler } = setup({ fallback }); handler.handle(command()); await flush()
+    expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body)).fallback).toEqual(fallback)
+  })
   it('retries transient create with identical idempotency and payload', async () => {
     vi.useFakeTimers()
     const fetch = vi.fn().mockRejectedValueOnce(new TypeError('network')).mockResolvedValueOnce(answered())
