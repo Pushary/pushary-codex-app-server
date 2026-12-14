@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0
+
+Certified for Codex 0.177.1 as well as 0.160.1, 0.167.0, 0.171.0 and 0.174.0;
+`codexVersion` accepts any of the five. Codex 0.177.1 changes one of the eleven
+certified schemas, and no change reaches what the adapter reads or sends. Turns gain
+an optional `clientTurnId`, an image generation input path becomes a plain string that
+may not be absolute, and the reviewer description says eligible sessions default to
+`auto_review`. The adapter reads no image paths, and it already claims only threads
+whose start response reports the `user` reviewer. The 8 real-binary scenarios and 7
+host lifecycle checks pass against the 0.177.1 binary.
+
 ## 0.6.0
 
 `fallback` option: also ask a backup person (one end user or a team role or member) if the end user has not answered after `afterSeconds`. Whoever answers first decides. Off unless set; a rule's fallback still applies without it. Requires @pushary/server 2.19.0.

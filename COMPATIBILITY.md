@@ -1,10 +1,10 @@
 # Compatibility evidence
 
-Status: experimental 0.5 release; certified for Codex 0.160.1, 0.167.0, 0.171.0 and 0.174.0.
+Status: experimental 0.7 release; certified for Codex 0.160.1, 0.167.0, 0.171.0, 0.174.0 and 0.177.1.
 
 | Boundary | Evidence |
 | --- | --- |
-| Codex | npm `@openai/codex@0.160.1`, `@openai/codex@0.167.0`, `@openai/codex@0.171.0` and `@openai/codex@0.174.0`; generated schemas and SHA-256 provenance under `test/fixtures/<version>` |
+| Codex | npm `@openai/codex@0.160.1`, `@openai/codex@0.167.0`, `@openai/codex@0.171.0`, `@openai/codex@0.174.0` and `@openai/codex@0.177.1`; generated schemas and SHA-256 provenance under `test/fixtures/<version>` |
 | Transport | newline JSON over stdio; 1 MiB frame cap, bounded FIFO, separate host RPC IDs |
 | Thread policy | real initialize/start response; user reviewer and read-only sandbox |
 | Command | real `exec_command` request, accept/deny, absent side effect before approval, file written only after accept |
@@ -175,6 +175,41 @@ On Node 24/macOS, with `@openai/codex@0.174.0` installed and verified through
 - the 8 real-binary scenarios passed, with requests validated against the 0.174.0 schemas;
 - the 7 host lifecycle checks passed;
 - the CLI's setup test against the real Codex binary passed.
+
+The physical-phone certification above was not repeated, for the reason given for
+0.167.0.
+
+## Codex 0.177.1 certification, 2026-12-14
+
+The daily protocol check found Codex 0.177.1 differs from 0.174.0 in one of the eleven
+certified schemas, `ThreadStartResponse`. 0.177.1 is the newest 0.177 release older
+than the repository's minimum release age; 0.177.3 and 0.177.4 were still inside it.
+
+- `Turn` gains an optional, nullable `clientTurnId`, an identifier the caller may
+  supply when starting a turn. The adapter reads only a turn's `id`, from the
+  `turn/started` and `turn/completed` notifications. A unit test registers a 0.177.1
+  thread whose turns carry it, claims a request in such a turn and abandons it when
+  that turn completes.
+- `ImageGenerationInputImage.path` changes from `AbsolutePathBuf` to
+  `LegacyAppPathString`, a plain string described as the path on the source computer,
+  so it may no longer be absolute. It sits on a completed image generation item. The
+  adapter never reads image generation items or their paths: the only paths it reads
+  are those of file changes, whose schemas are unchanged.
+- The `ApprovalsReviewer` description now says eligible OpenAI sessions default to
+  `auto_review`. The values are unchanged. The adapter already claims a thread only
+  when the start response reports `approvalsReviewer: 'user'`, and the example host
+  asks for `user` explicitly, so a thread Codex reviews itself stays with Codex.
+- The descriptions of the thread's `environments` and of image generation inputs are
+  reworded.
+
+The other ten schemas are byte-identical.
+
+On Node 24/macOS, with `@openai/codex@0.177.1` installed and verified through
+`codex --version`:
+- 131 unit and race tests passed;
+- the 8 real-binary scenarios passed, with requests validated against the 0.177.1 schemas;
+- the 7 host lifecycle checks passed;
+- the CLI's conformance tests against the real Codex binary passed.
 
 The physical-phone certification above was not repeated, for the reason given for
 0.167.0.

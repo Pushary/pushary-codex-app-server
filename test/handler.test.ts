@@ -22,11 +22,11 @@ const setup = (overrides: Partial<PusharyCodexConfig> = {}) => {
 afterEach(async () => { await Promise.all(instances.splice(0).map(handler => handler.dispose())); vi.unstubAllGlobals(); vi.useRealTimers() })
 
 describe('certified Codex versions', () => {
-  it.each(['0.160.1', '0.167.0', '0.171.0', '0.174.0'] as const)('accepts Codex %s', version => {
+  it.each(['0.160.1', '0.167.0', '0.171.0', '0.174.0', '0.177.1'] as const)('accepts Codex %s', version => {
     expect(() => setup({ codexVersion: version })).not.toThrow()
   })
 
-  it.each(['0.166.0', '0.168.0', '0.170.0', '0.172.0', '0.173.0', '0.175.0', ''])('refuses uncertified Codex %j', version => {
+  it.each(['0.166.0', '0.168.0', '0.170.0', '0.172.0', '0.173.0', '0.175.0', '0.177.0', '0.177.4', '0.178.0', ''])('refuses uncertified Codex %j', version => {
     expect(() => setup({ codexVersion: version as PusharyCodexConfig['codexVersion'] })).toThrow('Invalid Codex adapter configuration')
   })
 
@@ -50,6 +50,18 @@ describe('certified Codex versions', () => {
     const { handler } = setup({ codexVersion: '0.174.0' })
     handler.registerThread({ thread: { id: 'enrolled', status: { type: 'idle' }, attachedToThreadId: null, daybreakProgramPropagationEnrolled: true }, approvalPolicy: 'on-request', approvalsReviewer: 'user', sandbox: { type: 'readOnly' } })
     expect(handler.handle(command(1, { threadId: 'enrolled' })).kind).toBe('claimed')
+  })
+
+  it('registers a Codex 0.177.1 thread whose turns carry clientTurnId, claims a request in such a turn, and abandons it when that turn completes', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (_url, options) => options?.method === 'DELETE' ? Response.json({ decisionId: 'd1', cancelled: true }) : pending()))
+    const { handler, replies, events } = setup({ codexVersion: '0.177.1' })
+    handler.registerThread({ thread: { id: 'resumed', status: { type: 'idle' }, turns: [{ id: 'earlier', clientTurnId: 'host-earlier', status: 'completed', items: [] }] }, approvalPolicy: 'on-request', approvalsReviewer: 'user', sandbox: { type: 'readOnly' } })
+    handler.handle({ method: 'turn/started', params: { threadId: 'resumed', turn: { id: 'turn', clientTurnId: 'host-turn-1', status: 'inProgress', items: [] } } })
+    expect(handler.handle(command(1, { threadId: 'resumed' })).kind).toBe('claimed'); await flush()
+    handler.handle({ method: 'turn/completed', params: { threadId: 'resumed', turn: { id: 'turn', clientTurnId: 'host-turn-1', status: 'completed', items: [] } } })
+    await flush()
+    expect(events.filter(event => event.type === 'request_abandoned')).toHaveLength(1)
+    expect(replies).toEqual([])
   })
 
   it('does not settle an approval on a moderated answer item and abandons it when the turn ends', async () => {
