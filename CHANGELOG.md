@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1
+
+README: if your customer misses the push, Pushary can call them and take a spoken yes or no, with the call minutes each Partner tier includes. The package description says so too. No code changes.
+
 ## 0.7.0
 
 Certified for Codex 0.177.1 as well as 0.160.1, 0.167.0, 0.171.0 and 0.174.0;

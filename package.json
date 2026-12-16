@@ -1,7 +1,7 @@
 {
   "name": "@pushary/codex-app-server",
-  "version": "0.7.0",
-  "description": "Partner approvals for live Codex app-server sessions",
+  "version": "0.7.1",
+  "description": "Partner approvals for live Codex app-server sessions, by push and by phone call when your customer misses the push",
   "author": "Pushary <business@pushary.com>",
   "homepage": "https://pushary.com/docs/agents/build/quickstart",
   "repository": {
@@ -63,6 +63,7 @@
     "app-server",
     "human-in-the-loop",
     "approvals",
-    "partner-api"
+    "partner-api",
+    "phone-call"
   ]
 }
