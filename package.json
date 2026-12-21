@@ -1,6 +1,6 @@
 {
   "name": "@pushary/codex-app-server",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "Partner approvals for live Codex app-server sessions, by push and by phone call when your customer misses the push",
   "author": "Pushary <business@pushary.com>",
   "homepage": "https://pushary.com/docs/agents/build/quickstart",
@@ -47,7 +47,7 @@
     "@pushary/server": "^2.19.0"
   },
   "devDependencies": {
-    "@openai/codex": "0.177.1",
+    "@openai/codex": "0.179.0",
     "@types/node": "^22.0.0",
     "ajv": "^8.17.1",
     "tsup": "^8.0.0",

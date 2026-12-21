@@ -1,10 +1,10 @@
 # Compatibility evidence
 
-Status: experimental 0.7 release; certified for Codex 0.160.1, 0.167.0, 0.171.0, 0.174.0 and 0.177.1.
+Status: experimental 0.8 release; certified for Codex 0.160.1, 0.167.0, 0.171.0, 0.174.0, 0.177.1 and 0.179.0.
 
 | Boundary | Evidence |
 | --- | --- |
-| Codex | npm `@openai/codex@0.160.1`, `@openai/codex@0.167.0`, `@openai/codex@0.171.0`, `@openai/codex@0.174.0` and `@openai/codex@0.177.1`; generated schemas and SHA-256 provenance under `test/fixtures/<version>` |
+| Codex | npm `@openai/codex@0.160.1`, `@openai/codex@0.167.0`, `@openai/codex@0.171.0`, `@openai/codex@0.174.0`, `@openai/codex@0.177.1` and `@openai/codex@0.179.0`; generated schemas and SHA-256 provenance under `test/fixtures/<version>` |
 | Transport | newline JSON over stdio; 1 MiB frame cap, bounded FIFO, separate host RPC IDs |
 | Thread policy | real initialize/start response; user reviewer and read-only sandbox |
 | Command | real `exec_command` request, accept/deny, absent side effect before approval, file written only after accept |
@@ -210,6 +210,40 @@ On Node 24/macOS, with `@openai/codex@0.177.1` installed and verified through
 - the 8 real-binary scenarios passed, with requests validated against the 0.177.1 schemas;
 - the 7 host lifecycle checks passed;
 - the CLI's conformance tests against the real Codex binary passed.
+
+The physical-phone certification above was not repeated, for the reason given for
+0.167.0.
+
+## Codex 0.179.0 certification, 2026-12-21
+
+The daily protocol check found Codex 0.179.0 differs from 0.177.1 in two of the eleven
+certified schemas. 0.179.0 is the newest release older than the repository's minimum
+release age.
+
+- `CommandExecutionRequestApprovalParams`: the `approvalId` description now says a
+  sandbox retry keeps the same `itemId` and gets its own `approvalId`. The field and its
+  type are unchanged. Codex sends the retry as a new request with its own RPC id, and the
+  adapter keys each request and its decision's idempotency key by RPC id and
+  `approvalId`, so a retry is a new question and an answer to the first approval never
+  answers it. A closed RPC id is never reused. A unit test answers a 0.179.0
+  command approval, then sends a retry with the same `itemId` and a new `approvalId`,
+  and checks that it creates a second decision with a different idempotency key.
+- `ThreadStartResponse`: error info gains the value `gatewaySpendLimitExceeded`, and the
+  response gains an optional `isolatedDynamicTools` boolean. The adapter reads neither.
+
+The other nine schemas are byte-identical.
+
+On Node 24/macOS, with `@openai/codex@0.179.0` installed and verified through
+`codex --version`:
+- 134 unit and race tests passed;
+- the 8 real-binary scenarios passed, with requests validated against the 0.179.0 schemas;
+- the 7 host lifecycle checks passed;
+- the CLI's conformance tests against the real Codex binary passed;
+- a fresh capture shows no difference from the certified fixtures.
+
+The built-in question tool in 0.179.0 still sets `isOther:true` on every question
+(`codex-rs/core/src/tools/handlers/request_user_input_spec.rs`), so its questions still
+need native UI.
 
 The physical-phone certification above was not repeated, for the reason given for
 0.167.0.

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.0
+
+Certified for Codex 0.179.0 as well as 0.160.1, 0.167.0, 0.171.0, 0.174.0 and 0.177.1;
+`codexVersion` accepts any of the six. Codex 0.179.0 changes two of the eleven
+certified schemas. A command approval that Codex retries outside the sandbox keeps
+its `itemId` and gets its own `approvalId`; the adapter already asks it as a new
+question, and a test now proves it. The thread start response gains an optional
+`isolatedDynamicTools` and a new spend limit error value, which the adapter does not
+read. The 8 real-binary scenarios and 7 host lifecycle checks pass against the 0.179.0
+binary.
+
 ## 0.7.1
 
 README: if your customer misses the push, Pushary can call them and take a spoken yes or no, with the call minutes each Partner tier includes. The package description says so too. No code changes.

@@ -17,7 +17,7 @@ const host = await startStdioHost({
     apiKey: partnerApiKey,
     tenantId: authenticatedTenantId,
     externalId: authenticatedCustomerId,
-    codexVersion: '0.177.1',
+    codexVersion: '0.179.0',
     maySendSubject: subject => privacyPolicy.allows(subject),
     onEvent: event => audit.write(event),
   },

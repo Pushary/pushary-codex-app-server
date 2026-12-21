@@ -22,11 +22,11 @@ const setup = (overrides: Partial<PusharyCodexConfig> = {}) => {
 afterEach(async () => { await Promise.all(instances.splice(0).map(handler => handler.dispose())); vi.unstubAllGlobals(); vi.useRealTimers() })
 
 describe('certified Codex versions', () => {
-  it.each(['0.160.1', '0.167.0', '0.171.0', '0.174.0', '0.177.1'] as const)('accepts Codex %s', version => {
+  it.each(['0.160.1', '0.167.0', '0.171.0', '0.174.0', '0.177.1', '0.179.0'] as const)('accepts Codex %s', version => {
     expect(() => setup({ codexVersion: version })).not.toThrow()
   })
 
-  it.each(['0.166.0', '0.168.0', '0.170.0', '0.172.0', '0.173.0', '0.175.0', '0.177.0', '0.177.4', '0.178.0', ''])('refuses uncertified Codex %j', version => {
+  it.each(['0.166.0', '0.168.0', '0.170.0', '0.172.0', '0.173.0', '0.175.0', '0.177.0', '0.177.4', '0.178.0', '0.179.1', ''])('refuses uncertified Codex %j', version => {
     expect(() => setup({ codexVersion: version as PusharyCodexConfig['codexVersion'] })).toThrow('Invalid Codex adapter configuration')
   })
 
@@ -62,6 +62,18 @@ describe('certified Codex versions', () => {
     await flush()
     expect(events.filter(event => event.type === 'request_abandoned')).toHaveLength(1)
     expect(replies).toEqual([])
+  })
+
+  it('asks a Codex 0.179.0 sandbox retry, which keeps the itemId with its own approvalId, as a new question after the first is answered', async () => {
+    const fetch = vi.fn(async () => answered('yes', 'confirm', `d${fetch.mock.calls.length}`)); vi.stubGlobal('fetch', fetch)
+    const { handler, replies } = setup({ codexVersion: '0.179.0' })
+    expect(handler.handle(command(1)).kind).toBe('claimed'); await flush()
+    expect(replies).toHaveLength(1)
+    expect(handler.handle(command(2, { approvalId: 'retry-callback' })).kind).toBe('claimed'); await flush()
+    const bodies = fetch.mock.calls.map(([, options]: [unknown, RequestInit?]) => JSON.parse(String(options?.body)))
+    expect(bodies).toHaveLength(2)
+    expect(bodies[0].idempotencyKey).not.toBe(bodies[1].idempotencyKey)
+    expect(replies.map(reply => reply.id)).toEqual([1, 2])
   })
 
   it('does not settle an approval on a moderated answer item and abandons it when the turn ends', async () => {
