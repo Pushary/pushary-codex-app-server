@@ -1,10 +1,10 @@
 # Compatibility evidence
 
-Status: experimental 0.8 release; certified for Codex 0.160.1, 0.167.0, 0.171.0, 0.174.0, 0.177.1 and 0.179.0.
+Status: experimental 0.9 release; certified for Codex 0.160.1, 0.167.0, 0.171.0, 0.174.0, 0.177.1, 0.179.0 and 0.180.0.
 
 | Boundary | Evidence |
 | --- | --- |
-| Codex | npm `@openai/codex@0.160.1`, `@openai/codex@0.167.0`, `@openai/codex@0.171.0`, `@openai/codex@0.174.0`, `@openai/codex@0.177.1` and `@openai/codex@0.179.0`; generated schemas and SHA-256 provenance under `test/fixtures/<version>` |
+| Codex | npm `@openai/codex@0.160.1`, `@openai/codex@0.167.0`, `@openai/codex@0.171.0`, `@openai/codex@0.174.0`, `@openai/codex@0.177.1`, `@openai/codex@0.179.0` and `@openai/codex@0.180.0`; generated schemas and SHA-256 provenance under `test/fixtures/<version>` |
 | Transport | newline JSON over stdio; 1 MiB frame cap, bounded FIFO, separate host RPC IDs |
 | Thread policy | real initialize/start response; user reviewer and read-only sandbox |
 | Command | real `exec_command` request, accept/deny, absent side effect before approval, file written only after accept |
@@ -244,6 +244,34 @@ On Node 24/macOS, with `@openai/codex@0.179.0` installed and verified through
 The built-in question tool in 0.179.0 still sets `isOther:true` on every question
 (`codex-rs/core/src/tools/handlers/request_user_input_spec.rs`), so its questions still
 need native UI.
+
+The physical-phone certification above was not repeated, for the reason given for
+0.167.0.
+
+## Codex 0.180.0 certification, 2026-12-28
+
+The weekly protocol check found Codex 0.180.0 differs from 0.179.0 in one of the eleven
+certified schemas, `ThreadStartResponse`. 0.180.0 is the newest release older than the
+repository's minimum release age.
+
+- The `agentMessage` item gains an optional `fileEnvironment` (`MessageFileEnvironment`):
+  where file links in a message point.
+- The `functionCallOutput` item gains an optional `isSteer` and `kind`
+  (`FunctionCallOutputKind`). Its description says the kind is for display and grants no
+  authority.
+- The description of `daybreakProgramPropagationEnrolled` is reworded.
+
+`certifiedThread` reads only the thread ID, status, approval policy, reviewer and sandbox,
+and those definitions are unchanged. The other ten schemas are byte-identical.
+
+On Node 24/macOS, with `@openai/codex@0.180.0` installed:
+- 136 unit and race tests passed;
+- the 8 real-binary scenarios passed, with requests validated against the 0.180.0 schemas;
+- the 7 host lifecycle checks passed;
+- a fresh capture shows no difference from the certified fixtures.
+
+The built-in question tool in 0.180.0 still sets `isOther:true` on every question, so its
+questions still need native UI.
 
 The physical-phone certification above was not repeated, for the reason given for
 0.167.0.

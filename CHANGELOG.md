@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0
+
+Certified for Codex 0.180.0 as well as 0.160.1, 0.167.0, 0.171.0, 0.174.0, 0.177.1 and
+0.179.0; `codexVersion` accepts any of the seven. Codex 0.180.0 changes one of the
+eleven certified schemas, the thread start response, and only in fields the adapter
+does not read. The 8 real-binary scenarios and 7 host lifecycle checks pass against the
+0.180.0 binary.
+
 ## 0.8.0
 
 Certified for Codex 0.179.0 as well as 0.160.1, 0.167.0, 0.171.0, 0.174.0 and 0.177.1;
