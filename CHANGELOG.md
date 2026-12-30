@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1
+
+TypeScript projects that compile to CommonJS now get this package's CommonJS types. Before, `tsc` with `moduleResolution` `node16` or `nodenext` stopped with error TS1479. Use it with `@pushary/server` 2.30.2 or later. No code changes.
+
 ## 0.9.0
 
 Certified for Codex 0.180.0 as well as 0.160.1, 0.167.0, 0.171.0, 0.174.0, 0.177.1 and
